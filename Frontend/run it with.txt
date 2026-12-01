@@ -1,0 +1,5 @@
+# terminal 1 (MongoDB must be running)
+cd backend && uvicorn server:app --port 8001 --reload
+
+# terminal 2
+cd frontend && yarn dev   # open http://localhost:3000

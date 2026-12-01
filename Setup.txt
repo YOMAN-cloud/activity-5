@@ -1,0 +1,16 @@
+# Backend (Python 3.11+, MongoDB running locally)
+mkdir -p stayora/backend/{lib,models,routers} && cd stayora/backend
+touch lib/__init__.py models/__init__.py routers/__init__.py
+pip install fastapi "uvicorn[standard]" motor pymongo pydantic "pydantic[email]" python-dotenv
+
+# Frontend (Node 20+)
+cd .. && yarn create vite frontend --template react-ts && cd frontend
+yarn add react-router-dom @tanstack/react-query lucide-react sonner date-fns \
+  @fontsource-variable/outfit @fontsource-variable/plus-jakarta-sans tw-animate-css
+yarn add -D tailwindcss @tailwindcss/vite @types/node
+npx shadcn@latest init
+npx shadcn@latest add button input label dialog sonner
+
+
+
+In tsconfig.json and tsconfig.app.json, add "baseUrl": "." and "paths": { "@/*": ["./src/*"] } under compilerOptions.

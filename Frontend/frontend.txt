@@ -1,0 +1,1068 @@
+frontendvite.config.ts
+import path from path;
+import { defineConfig } from vite;
+import react from @vitejsplugin-react;
+import tailwindcss from @tailwindcssvite;
+
+export default defineConfig({
+  plugins [react(), tailwindcss()],
+  resolve { alias { @ path.resolve(__dirname, .src) } },
+  server { port 3000, proxy { api httplocalhost8001 } },
+});
+frontendindex.html
+!doctype html
+html lang=en
+  head
+    meta charset=UTF-8 
+    meta name=viewport content=width=device-width, initial-scale=1.0 
+    titleStayora — Pune stays, thoughtfully pickedtitle
+    meta name=description content=Stayora handpicked Pune hotels with photos, amenities, room rates, guest reviews and instant demo booking. 
+  head
+  body
+    div id=rootdiv
+    script type=module src=srcmain.tsxscript
+  body
+html
+frontendsrcindex.css
+@import tailwindcss;
+@import tw-animate-css;
+@import shadcntailwind.css;
+@import @fontsource-variableplus-jakarta-sans;
+@import @fontsource-variableoutfit;
+
+@custom-variant dark (&is(.dark ));
+
+@theme inline {
+  --font-heading 'Outfit Variable', sans-serif;
+  --font-sans 'Plus Jakarta Sans Variable', sans-serif;
+  --color-brand #FF5A00;
+  --color-brand-soft #FFF4EE;
+  --color-brand-ink #EA580C;
+  --color-canvas #F7F8FA;
+  --color-ring var(--ring);
+  --color-input var(--input);
+  --color-border var(--border);
+  --color-destructive var(--destructive);
+  --color-accent-foreground var(--accent-foreground);
+  --color-accent var(--accent);
+  --color-muted-foreground var(--muted-foreground);
+  --color-muted var(--muted);
+  --color-secondary-foreground var(--secondary-foreground);
+  --color-secondary var(--secondary);
+  --color-primary-foreground var(--primary-foreground);
+  --color-primary var(--primary);
+  --color-popover-foreground var(--popover-foreground);
+  --color-popover var(--popover);
+  --color-card-foreground var(--card-foreground);
+  --color-card var(--card);
+  --color-foreground var(--foreground);
+  --color-background var(--background);
+  --radius-sm calc(var(--radius)  0.6);
+  --radius-md calc(var(--radius)  0.8);
+  --radius-lg var(--radius);
+  --radius-xl calc(var(--radius)  1.4);
+  --radius-2xl calc(var(--radius)  1.8);
+  --radius-3xl calc(var(--radius)  2.2);
+  --animate-rise rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes rise {
+  from { opacity 0; transform translateY(14px); }
+  to { opacity 1; transform translateY(0); }
+}
+
+root {
+  --background #F7F8FA;
+  --foreground #111827;
+  --card #FFFFFF;
+  --card-foreground #0F172A;
+  --popover #FFFFFF;
+  --popover-foreground #0F172A;
+  --primary #FF5A00;
+  --primary-foreground #FFFFFF;
+  --secondary #F1F5F9;
+  --secondary-foreground #334155;
+  --muted #F1F5F9;
+  --muted-foreground #64748B;
+  --accent #FFF4EE;
+  --accent-foreground #C2410C;
+  --destructive #DC2626;
+  --border #E5E7EB;
+  --input #E2E8F0;
+  --ring #FF8A4C;
+  --radius 0.75rem;
+}
+
+@layer base {
+   { @apply border-border outline-ring50; }
+  body { @apply bg-background text-foreground; }
+  html { @apply font-sans; }
+  h1, h2, h3, h4 { font-family var(--font-heading); letter-spacing -0.02em; }
+}
+frontendsrcmain.tsx
+import { StrictMode } from react;
+import { createRoot } from react-domclient;
+import { QueryClient, QueryClientProvider } from @tanstackreact-query;
+import { BrowserRouter } from react-router-dom;
+import { Toaster } from @componentsuisonner;
+import .index.css;
+import App from .App;
+
+const queryClient = new QueryClient({
+  defaultOptions { queries { retry 1, refetchOnWindowFocus false } },
+});
+
+createRoot(document.getElementById(root)!).render(
+  StrictMode
+    QueryClientProvider client={queryClient}
+      BrowserRouter
+        App 
+        Toaster richColors 
+      BrowserRouter
+    QueryClientProvider
+  StrictMode,
+);
+frontendsrcApp.tsx
+import { Routes, Route } from react-router-dom;
+import Home from @pagesHome;
+import Hotels from @pagesHotels;
+import HotelDetail from @pagesHotelDetail;
+
+export default function App() {
+  return (
+    Routes
+      Route path= element={Home } 
+      Route path=hotels element={Hotels } 
+      Route path=hotelsid element={HotelDetail } 
+      Route path= element={Home } 
+    Routes
+  );
+}
+frontendsrclibapi.ts
+const BASE = api;
+
+export class ApiError extends Error {
+  status number;
+  body unknown;
+  constructor(status number, body unknown) {
+    super(`request failed with ${status}`);
+    this.name = ApiError;
+    this.status = status;
+    this.body = body;
+  }
+}
+
+async function requestT(method string, path string, body unknown) PromiseT {
+  const res = await fetch(`${BASE}${path}`, {
+    method,
+    headers body === undefined  undefined  { Content-Type applicationjson },
+    body body === undefined  undefined  JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const errBody = await res.json().catch(() = null);
+    throw new ApiError(res.status, errBody);
+  }
+  if (res.status === 204) return undefined as T;
+  return (await res.json()) as T;
+}
+
+export const apiGet = T(path string) = requestT(GET, path);
+export const apiPost = T(path string, body unknown) = requestT(POST, path, body  null);
+frontendsrclibtypes.ts
+ Hand-written mirrors of backendmodelsstay.py — keep in sync.
+export interface Amenity { key string; label string }
+export interface Photo { url string; caption string }
+
+export interface Room {
+  id string;
+  name string;
+  size_sqm number;
+  view string;
+  beds string;
+  max_guests number;
+  price_per_night number;
+  inclusions string[];
+}
+
+export interface Review {
+  id string;
+  author string;
+  initials string;
+  stayed string;
+  trip_type string;
+  rating number;
+  title string;
+  comment string;
+}
+
+export interface CategoryScore { label string; score number }
+
+export interface HotelSummary {
+  id string;
+  name string;
+  neighbourhood string;
+  tagline string;
+  rating number;
+  review_count number;
+  price_per_night number;
+  badge string;
+  cover_image string;
+  amenities Amenity[];
+}
+
+export interface HotelDetail extends HotelSummary {
+  description string;
+  highlights string[];
+  address string;
+  check_in_time string;
+  check_out_time string;
+  photos Photo[];
+  all_amenities Amenity[];
+  rooms Room[];
+  category_scores CategoryScore[];
+  reviews Review[];
+}
+
+export interface SearchDefaults { today string; check_in string; check_out string; guests number }
+
+export interface BookingCreate {
+  hotel_id string;
+  room_id string;
+  check_in string;
+  check_out string;
+  guests number;
+  guest_name string;
+  email string;
+}
+
+export interface Booking {
+  id string;
+  reference string;
+  hotel_id string;
+  hotel_name string;
+  room_id string;
+  room_name string;
+  check_in string;
+  check_out string;
+  nights number;
+  guests number;
+  guest_name string;
+  email string;
+  subtotal number;
+  taxes number;
+  total number;
+  created_at string;
+}
+frontendsrclibsearch.ts
+import { useQuery } from @tanstackreact-query;
+import { useSearchParams } from react-router-dom;
+import { differenceInCalendarDays, format, parseISO } from date-fns;
+import { apiGet } from @libapi;
+import type { SearchDefaults } from @libtypes;
+
+const inr = new Intl.NumberFormat(en-IN, { style currency, currency INR, maximumFractionDigits 0 });
+export const formatINR = (n number) = inr.format(n);
+export const prettyDate = (iso string) = (iso  format(parseISO(iso), EEE, d MMM)  —);
+
+export function nightsBetween(checkIn string, checkOut string) {
+  if (!checkIn  !checkOut) return 0;
+  return Math.max(0, differenceInCalendarDays(parseISO(checkOut), parseISO(checkIn)));
+}
+
+export function useSearchDefaults() {
+  return useQuery({
+    queryKey [search-defaults],
+    queryFn () = apiGetSearchDefaults(search-defaults),
+    staleTime Infinity,
+  });
+}
+
+export interface StaySearch { where string; checkIn string; checkOut string; guests number }
+
+export const toQuery = (s StaySearch) =
+  new URLSearchParams({ where s.where, in s.checkIn, out s.checkOut, guests String(s.guests) }).toString();
+
+ Search state lives in the URL (where&in&out&guests), falling back to server-anchored defaults. 
+export function useStaySearch() {
+  const [params, setParams] = useSearchParams();
+  const defaults = useSearchDefaults();
+  const search StaySearch = {
+    where params.get(where)  Pune,
+    checkIn params.get(in)  defaults.data.check_in  ,
+    checkOut params.get(out)  defaults.data.check_out  ,
+    guests Number(params.get(guests)  defaults.data.guests  2),
+  };
+  const update = (patch PartialStaySearch) = {
+    setParams(toQuery({ ...search, ...patch }), { replace true });
+  };
+  return { search, update, nights nightsBetween(search.checkIn, search.checkOut), today defaults.data.today };
+}
+frontendsrccomponentsAmenityIcon.tsx
+import type { LucideIcon } from lucide-react;
+import {
+  AirVent, Baby, BellRing, Car, Check, Coffee, ConciergeBell, Dumbbell, Laptop,
+  Martini, Plane, Shirt, Sparkles, Trees, UtensilsCrossed, Waves, Wifi,
+} from lucide-react;
+import { cn } from @libutils;
+
+const ICONS Recordstring, LucideIcon = {
+  breakfast Coffee, pool Waves, wifi Wifi, gym Dumbbell, restaurant UtensilsCrossed,
+  parking Car, spa Sparkles, room_service ConciergeBell, bar Martini, ac AirVent,
+  airport Plane, concierge BellRing, laundry Shirt, workspace Laptop, garden Trees, kids Baby,
+};
+
+export function AmenityIcon({ amenityKey, className } { amenityKey string; className string }) {
+  const Icon = ICONS[amenityKey]  Check;
+  return Icon className={cn(size-4 text-brand, className)} strokeWidth={1.8} ;
+}
+frontendsrccomponentsSiteHeader.tsx
+import type { ReactNode } from react;
+import { Link } from react-router-dom;
+import { Star } from lucide-react;
+import { cn } from @libutils;
+
+export function Logo({ light = false } { light boolean }) {
+  return (
+    Link to= className=flex items-center gap-3 data-testid=site-logo-link
+      span className=grid size-9 place-items-center rounded-full bg-brand text-white shadow-[0_6px_20px_-6px_rgba(255,90,0,0.7)]
+        Star className=size-4 fill-white 
+      span
+      span className={cn(font-heading text-xl font-bold tracking-tight, light  text-white  text-slate-900)}
+        stayora
+      span
+    Link
+  );
+}
+
+export function SiteHeader({ right } { right ReactNode }) {
+  return (
+    header className=sticky top-0 z-40 border-b border-slate-20070 bg-white90 backdrop-blur-md
+      div className=mx-auto flex h-[76px] max-w-[1240px] items-center justify-between px-6 lgpx-12
+        Logo 
+        {right}
+      div
+    header
+  );
+}
+frontendsrccomponentsPhotoGallery.tsx
+import { useState } from react;
+import { ChevronLeft, ChevronRight, Grid2x2 } from lucide-react;
+import { Dialog, DialogContent, DialogTitle } from @componentsuidialog;
+import type { Photo } from @libtypes;
+
+export function PhotoGallery({ photos, name } { photos Photo[]; name string }) {
+  const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
+  const show = (i number) = {
+    setIndex(i);
+    setOpen(true);
+  };
+  const step = (d number) = setIndex((i) = (i + d + photos.length) % photos.length);
+  const [main, ...rest] = photos;
+  const thumbs = rest.slice(0, 4);
+  const current = photos[index];
+
+  if (!main) return null;
+
+  return (
+    
+      div className=relative grid h-[300px] gap-3 smh-[460px] smgrid-cols-4 smgrid-rows-2 data-testid=photo-gallery
+        button type=button onClick={() = show(0)} className=group relative overflow-hidden rounded-[28px] smcol-span-2 smrow-span-2 data-testid=gallery-photo-0
+          img src={main.url} alt={`${name} — ${main.caption}`} className=size-full object-cover transition-transform duration-500 group-hoverscale-[1.03] 
+        button
+        {thumbs.map((p, i) = (
+          button key={p.url + i} type=button onClick={() = show(i + 1)} className=group relative hidden overflow-hidden rounded-[22px] smblock data-testid={`gallery-photo-${i + 1}`}
+            img src={p.url} alt={`${name} — ${p.caption}`} className=size-full object-cover transition-transform duration-500 group-hoverscale-[1.05] 
+            span className=absolute bottom-3 left-3 rounded-full bg-black45 px-2.5 py-1 text-[11px] font-medium text-white opacity-0 backdrop-blur transition-opacity duration-300 group-hoveropacity-100
+              {p.caption}
+            span
+          button
+        ))}
+        button type=button onClick={() = show(0)} className=absolute bottom-4 right-4 inline-flex items-center gap-2 rounded-full bg-white95 px-4 py-2 text-sm font-semibold text-slate-900 shadow-lg backdrop-blur transition-transform duration-200 hover-translate-y-0.5 data-testid=gallery-view-all-button
+          Grid2x2 className=size-4  View all {photos.length} photos
+        button
+      div
+
+      Dialog open={open} onOpenChange={setOpen}
+        DialogContent className=max-w-[calc(100%-2rem)] gap-4 rounded-[28px] p-4 smmax-w-5xl data-testid=gallery-lightbox
+          DialogTitle className=px-2 pt-1 font-heading text-lg
+            {name} span className=font-sans text-sm font-normal text-slate-500· {current.caption}span
+          DialogTitle
+          div className=relative overflow-hidden rounded-[20px] bg-slate-100
+            {current && (
+              img key={current.url} src={current.url} alt={current.caption} className=h-[min(62vh,620px)] w-full animate-in fade-in-0 object-cover duration-300 data-testid=lightbox-image 
+            )}
+            button type=button onClick={() = step(-1)} className=absolute left-3 top-12 grid size-11 -translate-y-12 place-items-center rounded-full bg-white90 shadow transition-transform hoverscale-105 data-testid=lightbox-prev-button aria-label=Previous photo
+              ChevronLeft className=size-5 
+            button
+            button type=button onClick={() = step(1)} className=absolute right-3 top-12 grid size-11 -translate-y-12 place-items-center rounded-full bg-white90 shadow transition-transform hoverscale-105 data-testid=lightbox-next-button aria-label=Next photo
+              ChevronRight className=size-5 
+            button
+            span className=absolute bottom-3 right-3 rounded-full bg-black55 px-3 py-1 text-xs font-medium text-white data-testid=lightbox-counter
+              {index + 1}  {photos.length}
+            span
+          div
+          div className=flex gap-2 overflow-x-auto pb-1
+            {photos.map((p, i) = (
+              button key={p.url + i} type=button onClick={() = setIndex(i)} className={`h-16 w-24 shrink-0 overflow-hidden rounded-xl ring-2 transition-[opacity,box-shadow] ${i === index  ring-brand  opacity-60 ring-transparent hoveropacity-100}`} data-testid={`lightbox-thumb-${i}`}
+                img src={p.url.replace(w=1600, w=300)} alt={p.caption} className=size-full object-cover 
+              button
+            ))}
+          div
+        DialogContent
+      Dialog
+    
+  );
+}
+frontendsrccomponentsReviewsSection.tsx
+import { Star } from lucide-react;
+import type { CategoryScore, Review } from @libtypes;
+
+export function ReviewsSection({ rating, count, scores, reviews } {
+  rating number;
+  count number;
+  scores CategoryScore[];
+  reviews Review[];
+}) {
+  return (
+    section id=reviews className=scroll-mt-28 data-testid=reviews-section
+      p className=text-xs font-semibold uppercase tracking-[0.22em] text-brandGuest reviewsp
+      h2 className=mt-2 text-3xl font-semibold text-slate-950What recent guests sayh2
+
+      div className=mt-6 grid gap-6 rounded-[32px] bg-white p-7 shadow-[0_10px_40px_-26px_rgba(15,23,42,0.35)] mdgrid-cols-[220px_1fr]
+        div className=flex flex-col justify-center rounded-[24px] bg-brand-soft p-6
+          p className=font-heading text-6xl font-bold text-brand-ink data-testid=reviews-overall-rating{rating.toFixed(1)}p
+          div className=mt-2 flex gap-0.5 text-brand
+            {[0, 1, 2, 3, 4].map((i) = (
+              Star key={i} className={`size-4 ${i  Math.round(rating)  fill-current  }`} 
+            ))}
+          div
+          p className=mt-2 text-sm text-slate-600 data-testid=reviews-count{count} verified staysp
+        div
+        div className=grid content-center gap-x-8 gap-y-4 smgrid-cols-2
+          {scores.map((s) = (
+            div key={s.label} data-testid={`review-score-${s.label.toLowerCase()}`}
+              div className=flex justify-between text-sm
+                span className=text-slate-600{s.label}span
+                span className=font-semibold text-slate-900{s.score.toFixed(1)}span
+              div
+              div className=mt-2 h-1.5 overflow-hidden rounded-full bg-slate-100
+                div className=h-full rounded-full bg-brand style={{ width `${(s.score  5)  100}%` }} 
+              div
+            div
+          ))}
+        div
+      div
+
+      div className=mt-5 grid gap-5 mdgrid-cols-2
+        {reviews.map((r) = (
+          article key={r.id} className=rounded-[28px] bg-white p-6 shadow-[0_10px_40px_-28px_rgba(15,23,42,0.35)] transition-transform duration-300 hover-translate-y-0.5 data-testid={`review-card-${r.id}`}
+            div className=flex items-center gap-3
+              span className=grid size-11 place-items-center rounded-full bg-slate-900 font-heading text-sm font-semibold text-white{r.initials}span
+              div className=flex-1
+                p className=font-semibold text-slate-900{r.author}p
+                p className=text-xs text-slate-400{r.stayed} · {r.trip_type}p
+              div
+              span className=inline-flex items-center gap-1 rounded-full bg-brand-soft px-2.5 py-1 text-xs font-bold text-brand-ink
+                Star className=size-3 fill-current  {r.rating.toFixed(1)}
+              span
+            div
+            h3 className=mt-5 text-lg font-semibold text-slate-950“{r.title}”h3
+            p className=mt-2 text-sm leading-relaxed text-slate-600{r.comment}p
+          article
+        ))}
+      div
+    section
+  );
+}
+frontendsrccomponentsReserveDialog.tsx
+import { useState } from react;
+import type { FormEvent } from react;
+import { useMutation } from @tanstackreact-query;
+import { CheckCircle2, Loader2 } from lucide-react;
+import { toast } from sonner;
+import { ApiError, apiPost } from @libapi;
+import type { Booking, BookingCreate, HotelDetail, Room } from @libtypes;
+import { formatINR, prettyDate } from @libsearch;
+import type { StaySearch } from @libsearch;
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from @componentsuidialog;
+import { Button } from @componentsuibutton;
+import { Input } from @componentsuiinput;
+import { Label } from @componentsuilabel;
+
+function errorMessage(err unknown) {
+  if (err instanceof ApiError) {
+    const body = err.body as { detail unknown }  null;
+    if (typeof body.detail === string) return body.detail;
+    if (Array.isArray(body.detail)) return Please check your name and email.;
+  }
+  return Something went wrong. Please try again.;
+}
+
+export function ReserveDialog({ open, onOpenChange, hotel, room, search, nights } {
+  open boolean;
+  onOpenChange (v boolean) = void;
+  hotel HotelDetail;
+  room Room;
+  search StaySearch;
+  nights number;
+}) {
+  const [name, setName] = useState();
+  const [email, setEmail] = useState();
+  const subtotal = room.price_per_night  nights;
+  const taxes = Math.round(subtotal  0.18);
+
+  const reserve = useMutation({
+    mutationFn (body BookingCreate) = apiPostBooking(bookings, body),
+    onSuccess (b) = toast.success(`Booked! Reference ${b.reference}`),
+    onError (err) = toast.error(errorMessage(err)),
+  });
+
+  const close = (v boolean) = {
+    onOpenChange(v);
+    if (!v) reserve.reset();
+  };
+
+  const submit = (e FormEvent) = {
+    e.preventDefault();
+    reserve.mutate({
+      hotel_id hotel.id, room_id room.id,
+      check_in search.checkIn, check_out search.checkOut,
+      guests search.guests, guest_name name, email,
+    });
+  };
+
+  const booking = reserve.data;
+
+  return (
+    Dialog open={open} onOpenChange={close}
+      DialogContent className=max-w-[calc(100%-2rem)] rounded-[28px] p-7 smmax-w-lg data-testid=reserve-dialog
+        {booking  (
+          div className=text-center data-testid=booking-confirmation
+            CheckCircle2 className=mx-auto size-14 animate-in zoom-in-50 text-emerald-500 duration-300 strokeWidth={1.6} 
+            DialogTitle className=mt-4 font-heading text-2xlYou're all set, {booking.guest_name.split( )[0]}!DialogTitle
+            DialogDescription className=mt-2
+              A confirmation is on its way to {booking.email}. (Demo booking — no payment taken.)
+            DialogDescription
+            div className=mt-6 rounded-[20px] bg-brand-soft p-5 text-left
+              p className=text-[11px] font-semibold uppercase tracking-[0.2em] text-brand-inkBooking referencep
+              p className=mt-1 font-heading text-3xl font-bold tracking-wider text-slate-950 data-testid=booking-reference{booking.reference}p
+              dl className=mt-4 space-y-1.5 text-sm text-slate-700
+                div className=flex justify-betweendt{booking.hotel_name}dtdiv
+                div className=flex justify-betweendt{booking.room_name}dtdd{booking.guests} guestsdddiv
+                div className=flex justify-betweendt{prettyDate(booking.check_in)} → {prettyDate(booking.check_out)}dtdd{booking.nights} nightsdddiv
+                div className=flex justify-between border-t border-orange-200 pt-2 font-semibold text-slate-950
+                  dtTotal paid at hoteldt
+                  dd data-testid=booking-total{formatINR(booking.total)}dd
+                div
+              dl
+            div
+            Button className=mt-6 h-11 w-full rounded-full onClick={() = close(false)} data-testid=booking-done-buttonDoneButton
+          div
+        )  (
+          form onSubmit={submit} className=space-y-5
+            DialogHeader
+              DialogTitle className=font-heading text-2xlReserve your stayDialogTitle
+              DialogDescription{hotel.name}DialogDescription
+            DialogHeader
+
+            div className=rounded-[20px] bg-slate-50 p-4 text-sm
+              p className=font-semibold text-slate-900 data-testid=reserve-room-name{room.name}p
+              p className=mt-1 text-slate-500{prettyDate(search.checkIn)} → {prettyDate(search.checkOut)} · {search.guests} guestsp
+              dl className=mt-4 space-y-1.5 text-slate-600
+                div className=flex justify-betweendt{formatINR(room.price_per_night)} × {nights} nightsdtdd{formatINR(subtotal)}dddiv
+                div className=flex justify-betweendtGST (18%)dtdd{formatINR(taxes)}dddiv
+                div className=flex justify-between border-t border-slate-200 pt-2 text-base font-semibold text-slate-950
+                  dtTotaldt
+                  dd data-testid=reserve-total{formatINR(subtotal + taxes)}dd
+                div
+              dl
+            div
+
+            div className=space-y-2
+              Label htmlFor=guest-nameFull nameLabel
+              Input id=guest-name required minLength={2} value={name} onChange={(e) = setName(e.target.value)} placeholder=Ananya Sharma className=h-11 rounded-xl data-testid=reserve-name-input 
+            div
+            div className=space-y-2
+              Label htmlFor=guest-emailEmailLabel
+              Input id=guest-email type=email required value={email} onChange={(e) = setEmail(e.target.value)} placeholder=you@example.com className=h-11 rounded-xl data-testid=reserve-email-input 
+            div
+
+            Button type=submit disabled={reserve.isPending} className=h-12 w-full rounded-full text-base font-semibold data-testid=reserve-confirm-button
+              {reserve.isPending  Loader2 className=size-4 animate-spin   `Confirm reservation · ${formatINR(subtotal + taxes)}`}
+            Button
+            p className=text-center text-xs text-slate-400Demo booking — pay at the hotel, free cancellation per room policy.p
+          form
+        )}
+      DialogContent
+    Dialog
+  );
+}
+frontendsrcpagesHome.tsx
+import { useState } from react;
+import type { FormEvent } from react;
+import { useNavigate } from react-router-dom;
+import { ArrowRight, CalendarDays, MapPin, ShieldCheck, Sparkles, Users } from lucide-react;
+import { toast } from sonner;
+import { Logo } from @componentsSiteHeader;
+import { toQuery, useSearchDefaults } from @libsearch;
+
+const HERO = httpsimages.unsplash.comphoto-1705955463252-e3f670e4041bauto=format&fit=crop&w=2000&q=80;
+
+const PILLARS = [
+  { icon ShieldCheck, title Good stays, checked, body A small collection of hotels we would happily recommend. },
+  { icon Sparkles, title Made for Pune, body Neighbourhood-led picks from Koregaon Park to the city centre. },
+  { icon CalendarDays, title Easy from start, body Search, choose, and confirm without losing your place. },
+];
+
+const fieldLabel = text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-400;
+const fieldInput = w-full bg-transparent text-[15px] font-medium text-slate-900 outline-none placeholdertext-slate-400;
+
+export default function Home() {
+  const navigate = useNavigate();
+  const defaults = useSearchDefaults();
+  const [where, setWhere] = useState(Pune);
+  const [checkIn, setCheckIn] = useStatestring  null(null);
+  const [checkOut, setCheckOut] = useStatestring  null(null);
+  const [guests, setGuests] = useStatenumber  null(null);
+
+  const ci = checkIn  defaults.data.check_in  ;
+  const co = checkOut  defaults.data.check_out  ;
+  const g = guests  defaults.data.guests  2;
+
+  const onSubmit = (e FormEvent) = {
+    e.preventDefault();
+    if (ci && co && co = ci) {
+      toast.error(Check-out needs to be after check-in);
+      return;
+    }
+    navigate(`hotels${toQuery({ where where  Pune, checkIn ci, checkOut co, guests g })}`);
+  };
+
+  return (
+    div className=min-h-screen bg-canvas
+      section className=relative overflow-hidden rounded-b-[40px] bg-slate-900
+        img src={HERO} alt=Pune skyline at sunset className=absolute inset-0 size-full object-cover 
+        div className=absolute inset-0 bg-[linear-gradient(180deg,rgba(15,23,42,0.55)_0%,rgba(15,23,42,0.35)_45%,rgba(15,23,42,0.85)_100%)] 
+        div className=relative mx-auto max-w-[1240px] px-6 pb-8 pt-6 lgpx-12
+          div className=flex items-center justify-between
+            Logo light 
+            span className=hidden rounded-full border border-white25 bg-white10 px-4 py-2 text-xs font-semibold text-white backdrop-blur sminline-block data-testid=hero-tagline-pill
+              Pune stays, thoughtfully picked
+            span
+          div
+
+          div className=max-w-2xl pb-24 pt-24 lgpt-32
+            span className=inline-flex animate-rise items-center gap-2 rounded-full bg-brand-soft px-3 py-1 text-xs font-semibold text-brand-ink
+              MapPin className=size-3.5  Pune, India
+            span
+            h1 className=mt-6 animate-rise text-5xl font-semibold leading-[1.02] text-white [animation-delay80ms] smtext-6xl lgtext-7xl data-testid=hero-title
+              Find a stay that feels like your own.
+            h1
+            p className=mt-6 max-w-md animate-rise text-lg leading-relaxed text-slate-200 [animation-delay160ms]
+              Handpicked rooms, warm service, and easy Pune weekends — all in one quietly delightful booking flow.
+            p
+          div
+
+          form onSubmit={onSubmit} className=grid animate-rise gap-4 rounded-[32px] border border-white40 bg-white85 p-4 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.5)] backdrop-blur-xl [animation-delay240ms] mdgrid-cols-[1.2fr_1fr_1fr_1fr_auto] mditems-center mdp-5 data-testid=search-form
+            label className=flex items-center gap-3 rounded-2xl px-3 py-2 transition-colors hoverbg-white
+              MapPin className=size-5 shrink-0 text-brand 
+              span className=flex-1
+                span className={fieldLabel}Wherespan
+                input value={where} onChange={(e) = setWhere(e.target.value)} className={fieldInput} data-testid=search-where-input 
+              span
+            label
+            label className=flex items-center gap-3 rounded-2xl px-3 py-2 transition-colors hoverbg-white
+              CalendarDays className=size-5 shrink-0 text-brand 
+              span className=flex-1
+                span className={fieldLabel}Check-inspan
+                input type=date value={ci} min={defaults.data.today} onChange={(e) = setCheckIn(e.target.value)} className={fieldInput} data-testid=search-checkin-input 
+              span
+            label
+            label className=flex items-center gap-3 rounded-2xl px-3 py-2 transition-colors hoverbg-white
+              CalendarDays className=size-5 shrink-0 text-brand 
+              span className=flex-1
+                span className={fieldLabel}Check-outspan
+                input type=date value={co} min={ci  defaults.data.today} onChange={(e) = setCheckOut(e.target.value)} className={fieldInput} data-testid=search-checkout-input 
+              span
+            label
+            label className=flex items-center gap-3 rounded-2xl px-3 py-2 transition-colors hoverbg-white
+              Users className=size-5 shrink-0 text-brand 
+              span className=flex-1
+                span className={fieldLabel}Guestsspan
+                select value={g} onChange={(e) = setGuests(Number(e.target.value))} className={fieldInput} data-testid=search-guests-select
+                  {[1, 2, 3, 4, 5, 6].map((n) = (
+                    option key={n} value={n}{n} {n === 1  guest  guests}option
+                  ))}
+                select
+              span
+            label
+            button type=submit className=group inline-flex h-14 items-center justify-center gap-2 rounded-full bg-brand px-7 font-semibold text-white shadow-[0_14px_30px_-12px_rgba(255,90,0,0.9)] transition-[transform,background-color] duration-200 hover-translate-y-0.5 hoverbg-[#F04F00] activetranslate-y-0 data-testid=search-submit-button
+              Search stays ArrowRight className=size-4 transition-transform duration-200 group-hovertranslate-x-1 
+            button
+          form
+        div
+      section
+
+      section className=mx-auto grid max-w-[1240px] gap-6 px-6 py-20 mdgrid-cols-3 lgpx-12
+        {PILLARS.map((p, i) = (
+          div key={p.title} className=animate-rise rounded-[32px] bg-white p-7 shadow-[0_10px_40px_-24px_rgba(15,23,42,0.25)] transition-transform duration-300 hover-translate-y-1 style={{ animationDelay `${300 + i  80}ms` }} data-testid={`feature-pillar-${i}`}
+            p.icon className=size-6 text-brand strokeWidth={1.8} 
+            h3 className=mt-10 text-xl font-semibold text-slate-900{p.title}h3
+            p className=mt-3 text-sm leading-relaxed text-slate-500{p.body}p
+          div
+        ))}
+      section
+    div
+  );
+}
+frontendsrcpagesHotels.tsx
+import { Link } from react-router-dom;
+import { useQuery } from @tanstackreact-query;
+import { ArrowLeft, ArrowRight, Heart, MapPin, Star } from lucide-react;
+import { apiGet } from @libapi;
+import type { HotelSummary } from @libtypes;
+import { formatINR, toQuery, useStaySearch } from @libsearch;
+import { SiteHeader } from @componentsSiteHeader;
+import { AmenityIcon } from @componentsAmenityIcon;
+
+export default function Hotels() {
+  const { search, nights } = useStaySearch();
+  const hotels = useQuery({ queryKey [hotels], queryFn () = apiGetHotelSummary[](hotels) });
+  const qs = toQuery(search);
+
+  return (
+    div className=min-h-screen bg-canvas
+      SiteHeader
+        right={
+          Link to= className=inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-800 transition-colors hoverbg-white data-testid=edit-search-link
+            ArrowLeft className=size-4  Edit search
+          Link
+        }
+      
+
+      main className=mx-auto max-w-[1240px] px-6 pb-20 pt-12 lgpx-12
+        div className=flex flex-wrap items-end justify-between gap-4
+          div
+            p className=text-xs font-semibold uppercase tracking-[0.22em] text-brandYour {search.where} shortlistp
+            h1 className=mt-3 text-4xl font-semibold text-slate-950 smtext-5xl data-testid=listing-titleStays that make the trip.h1
+            p className=mt-3 text-sm text-slate-500 data-testid=listing-search-summary
+              {search.checkIn} → {search.checkOut} · {search.guests} guests · {nights} nights
+            p
+          div
+          span className=inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold shadow-sm
+            MapPin className=size-4 text-brand  {search.where}
+          span
+        div
+
+        div className=mt-10 grid gap-6 lggrid-cols-[1fr_400px]
+          div className=space-y-5 data-testid=hotel-list
+            {hotels.isPending && [0, 1, 2].map((i) = div key={i} className=h-[380px] animate-pulse rounded-[32px] bg-white )}
+            {hotels.isError && (
+              div className=rounded-[32px] bg-white p-10 text-center text-slate-500 data-testid=hotel-list-error
+                We couldn't load stays right now. Please try again in a moment.
+              div
+            )}
+            {hotels.isSuccess && hotels.data.map((h, i) = (
+              article key={h.id} className=group grid animate-rise overflow-hidden rounded-[32px] bg-white shadow-[0_10px_40px_-26px_rgba(15,23,42,0.35)] transition-[transform,box-shadow] duration-300 hover-translate-y-1 hovershadow-[0_24px_60px_-28px_rgba(15,23,42,0.4)] smgrid-cols-[minmax(0,310px)_1fr] style={{ animationDelay `${i  90}ms` }} data-testid={`hotel-card-${h.id}`}
+                Link to={`hotels${h.id}${qs}`} className=relative block h-60 overflow-hidden smh-auto data-testid={`hotel-card-image-${h.id}`}
+                  img src={h.cover_image} alt={h.name} className=size-full object-cover transition-transform duration-500 group-hoverscale-[1.04] 
+                  span className=absolute right-4 top-4 grid size-10 place-items-center rounded-full bg-white90 text-slate-700 shadow
+                    Heart className=size-4 
+                  span
+                  span className=absolute bottom-4 left-4 rounded-full bg-white95 px-3 py-1 text-xs font-medium text-slate-800{h.badge}span
+                Link
+                div className=flex flex-col p-7 smp-8
+                  div className=flex items-start justify-between gap-4
+                    div
+                      p className=text-xs font-semibold uppercase tracking-[0.2em] text-slate-400{h.neighbourhood}p
+                      h2 className=mt-2 text-2xl font-semibold leading-tight text-slate-950 data-testid={`hotel-name-${h.id}`}{h.name}h2
+                    div
+                    span className=inline-flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1.5 text-sm font-bold text-brand-ink
+                      Star className=size-3.5 fill-current  {h.rating}
+                    span
+                  div
+                  p className=mt-4 text-[15px] leading-relaxed text-slate-500{h.tagline}p
+                  div className=mt-5 flex flex-wrap gap-2
+                    {h.amenities.map((a) = (
+                      span key={a.key} className=inline-flex items-center gap-1.5 rounded-full bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600
+                        AmenityIcon amenityKey={a.key} className=size-3.5  {a.label}
+                      span
+                    ))}
+                  div
+                  div className=mt-auto flex items-end justify-between gap-4 pt-8
+                    div
+                      p className=text-xs text-slate-400{h.review_count} reviewsp
+                      p className=mt-1 text-2xl font-bold text-slate-950 data-testid={`hotel-price-${h.id}`}
+                        {formatINR(h.price_per_night)} span className=text-xs font-normal text-slate-400 nightspan
+                      p
+                    div
+                    Link to={`hotels${h.id}${qs}`} className=groupbtn inline-flex items-center gap-2 rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-white transition-[transform,background-color] duration-200 hover-translate-y-0.5 hoverbg-[#F04F00] data-testid={`hotel-choose-button-${h.id}`}
+                      Choose ArrowRight className=size-4 transition-transform group-hoverbtntranslate-x-1 
+                    Link
+                  div
+                div
+              article
+            ))}
+          div
+
+          aside className=lgsticky lgtop-24 lgself-start
+            div className=overflow-hidden rounded-[32px] bg-white p-3 shadow-[0_10px_40px_-26px_rgba(15,23,42,0.35)]
+              div className=relative h-[520px] overflow-hidden rounded-[24px]
+                iframe title=Pune neighbourhood map src=httpswww.openstreetmap.orgexportembed.htmlbbox=73.84%2C18.50%2C73.93%2C18.57&layer=mapnik&marker=18.5362%2C73.8939 className=size-full border-0 loading=lazy data-testid=neighbourhood-map 
+                div className=pointer-events-none absolute left-4 top-4 rounded-2xl bg-white95 px-4 py-3 shadow-lg
+                  p className=text-[11px] font-semibold uppercase tracking-[0.2em] text-slate-400Neighbourhood guidep
+                  p className=mt-1 font-heading text-lg font-semiboldKoregaon Park & city centrep
+                div
+              div
+              a href=httpswww.google.commapsplaceKoregaon+Park,+Pune target=_blank rel=noreferrer className=mt-3 flex items-center justify-between rounded-2xl px-4 py-3 text-sm font-semibold text-slate-800 transition-colors hoverbg-slate-50 data-testid=explore-maps-link
+                Explore Pune on Maps ArrowRight className=size-4 text-brand 
+              a
+            div
+          aside
+        div
+      main
+    div
+  );
+}
+frontendsrcpagesHotelDetail.tsx (the new stay-details page)
+import { useEffect, useState } from react;
+import { Link, useParams } from react-router-dom;
+import { useQuery } from @tanstackreact-query;
+import { toast } from sonner;
+import { ArrowLeft, BadgeCheck, BedDouble, Check, ChevronRight, Clock, MapPin, Maximize2, Share2, Star, Users, Zap } from lucide-react;
+import { apiGet } from @libapi;
+import type { HotelDetail as Hotel } from @libtypes;
+import { formatINR, toQuery, useStaySearch } from @libsearch;
+import { SiteHeader } from @componentsSiteHeader;
+import { AmenityIcon } from @componentsAmenityIcon;
+import { PhotoGallery } from @componentsPhotoGallery;
+import { ReviewsSection } from @componentsReviewsSection;
+import { ReserveDialog } from @componentsReserveDialog;
+
+const card = rounded-[32px] bg-white p-7 shadow-[0_10px_40px_-26px_rgba(15,23,42,0.35)];
+const dateInput = w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-900 outline-none transition-colors focusborder-brand;
+
+export default function HotelDetail() {
+  const { id =  } = useParams();
+  const { search, update, nights, today } = useStaySearch();
+  const hotelQ = useQuery({ queryKey [hotel, id], queryFn () = apiGetHotel(`hotels${id}`) });
+  useEffect(() = {
+    window.scrollTo({ top 0 });
+  }, [id]);
+  const [roomId, setRoomId] = useStatestring  null(null);
+  const [reserveOpen, setReserveOpen] = useState(false);
+  const backTo = `hotels${toQuery(search)}`;
+
+  const hotel = hotelQ.data;
+  const room = hotel.rooms.find((r) = r.id === roomId)  hotel.rooms[0];
+  const fits = room  search.guests = room.max_guests  true;
+  const subtotal = room  room.price_per_night  nights  0;
+  const gst = Math.round(subtotal  0.18);
+
+  const onReserve = () = {
+    if (nights  1) return toast.error(Pick a check-out date after check-in);
+    if (!fits) return toast.error(`${room.name} fits up to ${room.max_guests} guests`);
+    setReserveOpen(true);
+  };
+
+  const share = async () = {
+    await navigator.clipboard.writeText(window.location.href).catch(() = undefined);
+    toast.success(Link copied);
+  };
+
+  return (
+    div className=min-h-screen bg-canvas
+      SiteHeader
+        right={
+          Link to={backTo} className=inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-sm font-medium text-slate-800 transition-colors hoverbg-white data-testid=back-to-listing-link
+            ArrowLeft className=size-4  All stays
+          Link
+        }
+      
+
+      main className=mx-auto max-w-[1240px] px-6 pb-24 pt-8 lgpx-12
+        nav className=flex items-center gap-1.5 text-sm text-slate-500 data-testid=breadcrumb
+          Link to= className=hovertext-brandHomeLink
+          ChevronRight className=size-3.5 
+          Link to={backTo} className=hovertext-brand{search.where}Link
+          ChevronRight className=size-3.5 
+          span className=truncate text-slate-800{hotel.name  Stay details}span
+        nav
+
+        {hotelQ.isPending && (
+          div className=mt-6 space-y-4
+            div className=h-10 w-23 animate-pulse rounded-xl bg-white 
+            div className=h-[460px] animate-pulse rounded-[28px] bg-white 
+          div
+        )}
+
+        {hotelQ.isError && (
+          div className={`${card} mt-8 text-center`} data-testid=hotel-not-found
+            h1 className=text-2xl font-semiboldWe couldn't find this stayh1
+            p className=mt-2 text-slate-500It may have been removed, or the connection dropped.p
+            Link to={backTo} className=mt-6 inline-flex rounded-full bg-brand px-6 py-2.5 text-sm font-semibold text-whiteBack to all staysLink
+          div
+        )}
+
+        {hotel && room && (
+          
+            header className=mt-5 flex animate-rise flex-wrap items-end justify-between gap-4
+              div
+                p className=text-xs font-semibold uppercase tracking-[0.22em] text-brand{hotel.neighbourhood}p
+                h1 className=mt-2 text-4xl font-semibold leading-tight text-slate-950 smtext-5xl data-testid=hotel-detail-name{hotel.name}h1
+                div className=mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-500
+                  a href=#reviews className=inline-flex items-center gap-1 rounded-full bg-brand-soft px-3 py-1 font-bold text-brand-ink data-testid=hotel-detail-rating
+                    Star className=size-3.5 fill-current  {hotel.rating} · {hotel.review_count} reviews
+                  a
+                  span className=inline-flex items-center gap-1.5MapPin className=size-4 text-brand  {hotel.address}span
+                div
+              div
+              button type=button onClick={share} className=inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium shadow-sm transition-transform hover-translate-y-0.5 data-testid=share-button
+                Share2 className=size-4  Share
+              button
+            header
+
+            div className=mt-7 animate-rise [animation-delay100ms]
+              PhotoGallery photos={hotel.photos} name={hotel.name} 
+            div
+
+            div className=mt-6 flex flex-wrap gap-2 data-testid=quick-facts
+              {[
+                { icon Clock, text `Check-in ${hotel.check_in_time}` },
+                { icon Clock, text `Check-out ${hotel.check_out_time}` },
+                { icon BadgeCheck, text Free cancellation },
+                { icon Zap, text Instant confirmation },
+              ].map((f) = (
+                span key={f.text} className=inline-flex items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-medium text-slate-700 shadow-sm
+                  f.icon className=size-4 text-brand  {f.text}
+                span
+              ))}
+            div
+
+            div className=mt-10 grid gap-8 lggrid-cols-[1fr_380px]
+              div className=space-y-10
+                section className={card} data-testid=about-section
+                  h2 className=text-2xl font-semibold text-slate-950About this stayh2
+                  p className=mt-4 leading-relaxed text-slate-600 data-testid=hotel-description{hotel.description}p
+                  ul className=mt-6 grid gap-3 smgrid-cols-3
+                    {hotel.highlights.map((h) = (
+                      li key={h} className=rounded-2xl bg-brand-soft70 p-4 text-sm font-medium text-slate-800
+                        Check className=mb-2 size-4 text-brand  {h}
+                      li
+                    ))}
+                  ul
+                section
+
+                section data-testid=amenities-section
+                  p className=text-xs font-semibold uppercase tracking-[0.22em] text-brandAmenitiesp
+                  h2 className=mt-2 text-3xl font-semibold text-slate-950Everything you'll needh2
+                  div className=mt-6 grid grid-cols-2 gap-3 smgrid-cols-3 mdgrid-cols-5
+                    {hotel.all_amenities.map((a) = (
+                      div key={a.key} className=flex flex-col gap-3 rounded-[22px] bg-white p-4 shadow-[0_8px_30px_-24px_rgba(15,23,42,0.4)] transition-transform duration-200 hover-translate-y-0.5 data-testid={`amenity-${a.key}`}
+                        span className=grid size-10 place-items-center rounded-full bg-brand-soft
+                          AmenityIcon amenityKey={a.key} className=size-5 
+                        span
+                        span className=text-sm font-medium text-slate-800{a.label}span
+                      div
+                    ))}
+                  div
+                section
+
+                section data-testid=rooms-section
+                  p className=text-xs font-semibold uppercase tracking-[0.22em] text-brandRooms & ratesp
+                  h2 className=mt-2 text-3xl font-semibold text-slate-950Choose your roomh2
+                  div className=mt-6 space-y-4
+                    {hotel.rooms.map((r) = {
+                      const selected = r.id === room.id;
+                      return (
+                        button key={r.id} type=button onClick={() = setRoomId(r.id)} className={`flex w-full flex-col gap-4 rounded-[28px] border-2 bg-white p-6 text-left transition-[border-color,box-shadow,transform] duration-200 hover-translate-y-0.5 smflex-row smitems-center ${selected  border-brand shadow-[0_18px_40px_-24px_rgba(255,90,0,0.6)]  border-transparent shadow-[0_10px_40px_-28px_rgba(15,23,42,0.35)]}`} data-testid={`room-option-${r.id}`} data-selected={selected  undefined}
+                          div className=flex-1
+                            div className=flex items-center gap-2
+                              span className={`grid size-5 place-items-center rounded-full border-2 ${selected  border-brand bg-brand  border-slate-300}`}
+                                {selected && Check className=size-3 text-white strokeWidth={3} }
+                              span
+                              h3 className=text-lg font-semibold text-slate-950{r.name}h3
+                            div
+                            div className=mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-slate-500
+                              span className=inline-flex items-center gap-1.5Maximize2 className=size-3.5  {r.size_sqm} m²span
+                              span className=inline-flex items-center gap-1.5BedDouble className=size-3.5  {r.beds}span
+                              span className=inline-flex items-center gap-1.5Users className=size-3.5  Up to {r.max_guests}span
+                              span{r.view}span
+                            div
+                            div className=mt-3 flex flex-wrap gap-2
+                              {r.inclusions.map((inc) = (
+                                span key={inc} className=rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700{inc}span
+                              ))}
+                            div
+                          div
+                          div className=smtext-right
+                            p className=text-2xl font-bold text-slate-950 data-testid={`room-price-${r.id}`}{formatINR(r.price_per_night)}p
+                            p className=text-xs text-slate-400per night + taxesp
+                          div
+                        button
+                      );
+                    })}
+                  div
+                section
+
+                ReviewsSection rating={hotel.rating} count={hotel.review_count} scores={hotel.category_scores} reviews={hotel.reviews} 
+              div
+
+              aside className=lgsticky lgtop-24 lgself-start
+                div className={`${card} border border-slate-100`} data-testid=booking-card
+                  p className=text-sm text-slate-500Selected roomp
+                  p className=mt-1 font-heading text-xl font-semibold text-slate-950 data-testid=booking-card-room{room.name}p
+                  p className=mt-2 text-3xl font-bold text-slate-950
+                    {formatINR(room.price_per_night)} span className=text-sm font-normal text-slate-400 nightspan
+                  p
+
+                  div className=mt-6 grid grid-cols-2 gap-3
+                    label className=text-xs font-semibold uppercase tracking-[0.14em] text-slate-400
+                      Check-in
+                      input type=date value={search.checkIn} min={today} onChange={(e) = update({ checkIn e.target.value })} className={`${dateInput} mt-1.5`} data-testid=booking-checkin-input 
+                    label
+                    label className=text-xs font-semibold uppercase tracking-[0.14em] text-slate-400
+                      Check-out
+                      input type=date value={search.checkOut} min={search.checkIn  today} onChange={(e) = update({ checkOut e.target.value })} className={`${dateInput} mt-1.5`} data-testid=booking-checkout-input 
+                    label
+                    label className=col-span-2 text-xs font-semibold uppercase tracking-[0.14em] text-slate-400
+                      Guests
+                      select value={search.guests} onChange={(e) = update({ guests Number(e.target.value) })} className={`${dateInput} mt-1.5`} data-testid=booking-guests-select
+                        {[1, 2, 3, 4, 5, 6].map((n) = (
+                          option key={n} value={n}{n} {n === 1  guest  guests}option
+                        ))}
+                      select
+                    label
+                  div
+
+                  {!fits && (
+                    p className=mt-3 rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-600 data-testid=booking-capacity-warning
+                      This room fits up to {room.max_guests} guests — pick a larger room.
+                    p
+                  )}
+
+                  dl className=mt-6 space-y-2 text-sm text-slate-600
+                    div className=flex justify-betweendt{formatINR(room.price_per_night)} × {nights} nightsdtdd{formatINR(subtotal)}dddiv
+                    div className=flex justify-betweendtGST (18%)dtdd{formatINR(gst)}dddiv
+                    div className=flex justify-between border-t border-slate-100 pt-3 text-base font-semibold text-slate-950
+                      dtTotaldt
+                      dd data-testid=booking-card-total{formatINR(subtotal + gst)}dd
+                    div
+                  dl
+
+                  button type=button onClick={onReserve} className=mt-6 w-full rounded-full bg-brand py-3.5 font-semibold text-white shadow-[0_14px_30px_-12px_rgba(255,90,0,0.9)] transition-[transform,background-color] duration-200 hover-translate-y-0.5 hoverbg-[#F04F00] data-testid=reserve-button
+                    Reserve
+                  button
+                  p className=mt-3 text-center text-xs text-slate-400You won't be charged yetp
+                div
+              aside
+            div
+
+            ReserveDialog open={reserveOpen} onOpenChange={setReserveOpen} hotel={hotel} room={room} search={search} nights={nights} 
+          
+        )}
+      main
+    div
+  );
+}
